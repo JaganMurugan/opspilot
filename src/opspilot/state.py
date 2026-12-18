@@ -3,6 +3,9 @@ from typing import Annotated, Literal
 from typing_extensions import TypedDict
 from pydantic import BaseModel, Field
 
+from langchain_core.messages import AnyMessage
+from langgraph.graph.message import add_messages
+
 
 class TicketInput(TypedDict):
     """Public input schema: the exact contract callers provide."""
@@ -51,3 +54,10 @@ class TriageClassification(BaseModel):
     triage_summary: str = Field(
         description="One-sentence factual summary of the customer's request."
     )
+
+class InvestigatorState(TypedDict):
+    """State for cyclic ReAct Investigator agent."""
+
+    ticket_id: str
+    messages: Annotated[list[AnyMessage], add_messages]
+    tool_calls_made: Annotated[int, operator.add]
