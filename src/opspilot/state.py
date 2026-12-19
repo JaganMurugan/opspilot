@@ -61,3 +61,37 @@ class InvestigatorState(TypedDict):
     ticket_id: str
     messages: Annotated[list[AnyMessage], add_messages]
     tool_calls_made: Annotated[int, operator.add]
+
+class PolicyVerdict(BaseModel):
+    """Structured compliance verdict returned by Gemini's Policy Verifier."""
+
+    passed: bool = Field(
+        description=(
+            "True ONLY if the draft is factually grounded in evidence_summary, "
+            "follows refund approval limits, and uses professional customer-safe wording."
+        )
+    )
+    violations: list[str] = Field(
+        default_factory=list,
+        description="Concrete list of policy violations found. Empty if passed is True.",
+    )
+    fix_instructions: str = Field(
+        default="",
+        description="Short, specific instructions telling the drafter exactly how to fix the violations.",
+    )
+
+
+class ResolutionState(TypedDict, total=False):
+    """State for Investigate -> Compress -> Bounded Draft/Verify Reflection."""
+
+    ticket_id: str
+    customer_tier: Literal["standard", "enterprise"]
+    messages: Annotated[list[AnyMessage], add_messages]
+    evidence_summary: str
+    draft_response: str
+    policy_passed: bool
+    policy_feedback: str
+    revision_count: int
+    max_revisions: int
+    final_status: Literal["resolved", "escalated_for_human_review"]
+    audit_trail: Annotated[list[str], operator.add]
